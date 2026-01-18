@@ -1,0 +1,2327 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Таймер пузырей</title>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+body {
+    font-family: system-ui, sans-serif;
+    background:
+        linear-gradient(rgba(15, 23, 42, 0.3), rgba(15, 23, 42, 0.3)),
+        url("https://images.igdb.com/igdb/image/upload/t_original/scszkj.jpg") center center / cover no-repeat fixed;
+    color: #e5e7eb;
+    margin: 0;
+    padding: 20px;
+    overflow-x: hidden;
+}
+
+        .page {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            margin-top: 0;
+            margin-bottom: 6px;
+            text-align: center;
+            font-size: 28px;
+            letter-spacing: 0.02em;
+        }
+
+        .title-underline {
+            width: 140px;
+            height: 3px;
+            margin: 8px auto 16px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #3b82f6, #a855f7);
+        }
+
+        p {
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .top-layout {
+            display: grid;
+            grid-template-columns: 2fr 1.1fr;
+            gap: 16px;
+            align-items: flex-start;
+        }
+
+        @media (max-width: 950px) {
+            .top-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            justify-items: center;
+            align-items: stretch;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 700px) {
+            .buttons {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 450px) {
+            .buttons {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .color-box {
+            background: #111827;
+            border: 1px solid #374151;
+            border-radius: 12px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            box-sizing: border-box;
+            width: 100%;
+            max-width: 260px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        .color-title {
+            margin: 0 0 4px;
+            font-size: 15px;
+            text-align: center;
+        }
+
+        .color-image {
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 6px;
+            height: 120px;
+            position: relative;
+        }
+
+        .bubble {
+            position: absolute;
+            inset: 10px;
+            border-radius: 48% 40% 62% 47% / 61% 49% 64% 43%;
+            animation: bubble-rotate 30s infinite linear;
+            box-sizing: border-box;
+        }
+
+        .bubble::before,
+        .bubble::after {
+            content: '';
+            position: absolute;
+            border-radius: 50%;
+            box-sizing: border-box;
+        }
+
+        .bubble::before {
+            top: 12%;
+            left: 12%;
+            right: 12%;
+            bottom: 12%;
+            border-radius: 41% 40% 50% 55% / 49% 52% 51% 43%;
+            animation: bubble-rotate-before 30s infinite linear;
+        }
+
+        .bubble::after {
+            top: 24%;
+            left: 24%;
+            right: 24%;
+            bottom: 24%;
+            border-radius: 42% 63% 51% 60% / 47% 62% 42% 52%;
+            animation: bubble-rotate-after 30s infinite linear;
+        }
+
+        @keyframes bubble-rotate {
+            0% { transform: rotate(1turn); }
+        }
+        @keyframes bubble-rotate-before {
+            0% { transform: rotate(-2turn); }
+        }
+        @keyframes bubble-rotate-after {
+            0% { transform: rotate(2turn); }
+        }
+
+        .bubble-white {
+            background: hsl(210, 20%, 96%);
+            border: 6px solid hsl(210, 15%, 90%);
+        }
+        .bubble-white::before {
+            background: hsl(210, 20%, 92%);
+            border: 4px solid hsl(210, 15%, 85%);
+        }
+        .bubble-white::after {
+            background: hsl(210, 20%, 88%);
+            border: 3px solid hsl(210, 15%, 80%);
+        }
+
+        .bubble-green {
+            background: #22c55e;
+            border: 6px solid #4ade80;
+        }
+        .bubble-green::before {
+            background: #16a34a;
+            border: 4px solid #22c55e;
+        }
+        .bubble-green::after {
+            background: #15803d;
+            border: 3px solid #16a34a;
+        }
+
+        .bubble-blue {
+            background: #3b82f6;
+            border: 6px solid #60a5fa;
+        }
+        .bubble-blue::before {
+            background: #2563eb;
+            border: 4px solid #3b82f6;
+        }
+        .bubble-blue::after {
+            background: #1d4ed8;
+            border: 3px solid #2563eb;
+        }
+
+        .bubble-purple {
+            background: #a855f7;
+            border: 6px solid #c4b5fd;
+        }
+        .bubble-purple::before {
+            background: #7c3aed;
+            border: 4px solid #a855f7;
+        }
+        .bubble-purple::after {
+            background: #6d28d9;
+            border: 3px solid #7c3aed;
+        }
+
+        .bubble-red {
+            background: #ef4444;
+            border: 6px solid #fca5a5;
+        }
+        .bubble-red::before {
+            background: #dc2626;
+            border: 4px solid #ef4444;
+        }
+        .bubble-red::after {
+            background: #b91c1c;
+            border: 3px solid #dc2626;
+        }
+
+        .bubble-yellow {
+            background: #eab308;
+            border: 6px solid #fde047;
+        }
+        .bubble-yellow::before {
+            background: #ca8a04;
+            border: 4px solid #eab308;
+        }
+        .bubble-yellow::after {
+            background: #a16207;
+            border: 3px solid #ca8a04;
+        }
+
+        .main-button {
+            position: relative;
+            border: none;
+            border-radius: 999px;
+            padding: 8px 10px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            color: #111827;
+            width: 100%;
+            margin-top: 4px;
+            overflow: hidden;
+            background-clip: padding-box;
+            z-index: 1;
+            transition:
+                transform 0.1s ease,
+                box-shadow 0.2s ease,
+                filter 0.2s ease,
+                opacity 0.15s ease,
+                background 0.2s ease;
+        }
+
+        .main-button::before {
+            content: '';
+            position: absolute;
+            inset: -10px;
+            z-index: -1;
+            border-radius: inherit;
+            opacity: 0.65;
+            filter: blur(14px);
+            transition: opacity 0.2s ease, filter 0.2s ease;
+        }
+
+        .main-button:active { transform: scale(0.97); }
+        .main-button:hover { filter: brightness(1.05); }
+        .main-button:hover::before { opacity: 0.9; filter: blur(18px); }
+
+        .btn-white { background: #f9fafb; color: #111827; }
+        .btn-white::before { background: rgba(249, 250, 251, 0.8); }
+
+        .btn-green { background: #22c55e; color: #052e16; }
+        .btn-green::before { background: rgba(34, 197, 94, 0.8); }
+
+        .btn-blue { background: #3b82f6; color: #0b1120; }
+        .btn-blue::before { background: rgba(59, 130, 246, 0.8); }
+
+        .btn-purple { background: #a855f7; color: #1e1b4b; }
+        .btn-purple::before { background: rgba(168, 85, 247, 0.8); }
+
+        .btn-red { background: #ef4444; color: #450a0a; }
+        .btn-red::before { background: rgba(239, 68, 68, 0.8); }
+
+        .btn-yellow { background: #eab308; color: #422006; }
+        .btn-yellow::before { background: rgba(234, 179, 8, 0.8); }
+
+        .status-row {
+            margin-top: 6px;
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .status-label { font-weight: 600; }
+        .status-active { color: #22c55e; }
+        .status-closed { color: #9ca3af; }
+        .status-failed { color: #f97316; }
+
+        .timer { font-family: monospace; }
+
+        .close-btn {
+            border: none;
+            border-radius: 999px;
+            padding: 4px 8px;
+            font-size: 11px;
+            cursor: pointer;
+            background: #1f2937;
+            color: #0f172a;
+            font-weight: 600;
+            white-space: nowrap;
+            flex: 1;
+            min-width: 0;
+            transition: background 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
+        }
+
+        .close-btn:active { transform: scale(0.97); }
+
+        .btn-loot { background: #22c55e; }
+        .btn-loot:hover { background: #4ade80; }
+
+        .btn-fail { background: #ef4444; }
+        .btn-fail:hover { background: #f87171; }
+
+        .close-select {
+            background: #0f172a;
+            color: #e5e7eb;
+            border-radius: 999px;
+            border: 1px solid #4b5563;
+            padding: 4px 8px;
+            font-size: 13px;
+        }
+
+        .control-row {
+            margin-top: 12px;
+            margin-bottom: 8px;
+            text-align: left;
+        }
+
+        .reset-btn {
+            background: #374151;
+            color: #e5e7eb;
+            width: auto;
+            padding: 6px 14px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background 0.15s ease, transform 0.1s ease;
+        }
+
+        .reset-btn:hover { background: #4b5563; }
+        .reset-btn:active { transform: scale(0.97); }
+
+        .stats-section {
+            margin-top: 20px;
+            background: #111827;
+            border-radius: 12px;
+            border: 1px solid #374151;
+            padding: 12px;
+            font-size: 13px;
+        }
+
+        .stats-section h2 {
+            margin: 0 0 10px;
+            font-size: 16px;
+        }
+
+        .stats-subtitle {
+            margin: 6px 0 4px;
+            font-size: 12px;
+            color: #9ca3af;
+        }
+
+        .stats-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .stats-table th,
+        .stats-table td {
+            padding: 4px 6px;
+            border-bottom: 1px solid #1f2937;
+            white-space: nowrap;
+            text-align: center;
+        }
+
+        .stats-table th { background: #020617; }
+
+        .stats-table th:first-child,
+        .stats-table td:first-child {
+            text-align: left;
+        }
+
+        #stats-loot-body td:nth-child(2),
+        #stats-loot-body th:nth-child(2) {
+            text-align: left;
+        }
+
+        .stats-table tbody tr:nth-child(even) {
+            background: #030712;
+        }
+
+        .stats-total-row {
+            font-weight: 600;
+            border-top: 1px solid #4b5563;
+        }
+
+        .history-section {
+            margin-top: 30px;
+            background: #111827;
+            border-radius: 12px;
+            border: 1px solid #374151;
+            padding: 12px;
+        }
+
+        .history-section h2 {
+            margin: 0 0 8px;
+            font-size: 16px;
+        }
+
+        .history-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 10px;
+            font-size: 13px;
+        }
+
+        .history-filters label {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .history-filters select,
+        .history-filters input[type="date"] {
+            background: #0f172a;
+            color: #e5e7eb;
+            border-radius: 999px;
+            border: 1px solid #4b5563;
+            padding: 4px 10px;
+            font-size: 13px;
+        }
+
+        .history-table-wrapper {
+            max-height: 260px;
+            overflow: auto;
+            border-radius: 8px;
+            border: 1px solid #374151;
+            background: #020617;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th,
+        td {
+            padding: 6px 8px;
+            border-bottom: 1px solid #111827;
+            white-space: nowrap;
+        }
+
+        th+th,
+        td+td {
+            border-left: 1px solid #111827;
+        }
+
+        th {
+            position: sticky;
+            top: 0;
+            background: #020617;
+            z-index: 1;
+            text-align: left;
+        }
+
+        tbody tr:nth-child(even) {
+            background: #030712;
+        }
+
+        .history-footer {
+            margin-top: 4px;
+            font-size: 11px;
+            color: #9ca3af;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .history-status-no-part {
+            color: #eab308;
+            font-weight: 600;
+        }
+
+        .history-status-fail {
+            color: #ef4444;
+            font-weight: 600;
+        }
+
+        .history-status-loot {
+            color: #22c55e;
+            font-weight: 600;
+        }
+
+        .bubble-color-cell {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .bubble-color-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 999px;
+            flex-shrink: 0;
+        }
+
+        .bubble-dot-white { background: #f9fafb; }
+        .bubble-dot-green { background: #22c55e; }
+        .bubble-dot-blue { background: #3b82f6; }
+        .bubble-dot-purple { background: #a855f7; }
+        .bubble-dot-red { background: #ef4444; }
+        .bubble-dot-yellow { background: #eab308; }
+
+        .color-box-overlay {
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(circle at top, rgba(59, 130, 246, 0.35), transparent 55%),
+                radial-gradient(circle at bottom, rgba(139, 92, 246, 0.35), transparent 55%),
+                rgba(15, 23, 42, 0.92);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+
+        .color-box-overlay.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .color-box.centered {
+            position: relative;
+            max-width: 380px;
+            width: min(90%, 380px);
+            border-color: #6366f1;
+            box-shadow: 0 24px 80px rgba(15, 23, 42, 0.9);
+            transform-origin: center center;
+            animation: bubble-pop-in 0.25s ease-out forwards;
+        }
+
+        .color-box.centered .color-title { font-size: 18px; }
+        .color-box.centered .color-image { height: 190px; }
+
+        @keyframes bubble-pop-in {
+            from { transform: translateY(20px) scale(0.85); opacity: 0; }
+            to   { transform: translateY(0) scale(1.06); opacity: 1; }
+        }
+
+        .color-box.centered-leave {
+            animation: bubble-pop-out 0.22s ease-in forwards;
+        }
+
+        @keyframes bubble-pop-out {
+            from { transform: translateY(0) scale(1.06); opacity: 1; }
+            to   { transform: translateY(10px) scale(0.9); opacity: 0; }
+        }
+
+        .finish-dialog-overlay,
+        .loot-dialog-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.85);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+
+        .finish-dialog-overlay.visible,
+        .loot-dialog-overlay.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .finish-dialog,
+        .loot-dialog {
+            background: #020617;
+            border-radius: 12px;
+            border: 1px solid #4b5563;
+            padding: 14px 16px;
+            width: min(90%, 320px);
+            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.9);
+        }
+
+        .finish-dialog h3,
+        .loot-dialog h3 {
+            margin: 0 0 4px;
+            font-size: 16px;
+        }
+
+        .finish-dialog p,
+        .loot-dialog p {
+            margin: 0 0 10px;
+            font-size: 13px;
+            color: #9ca3af;
+            text-align: left;
+        }
+
+        .finish-dialog-buttons,
+        .loot-dialog-buttons {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1.3fr 1fr 1fr;
+            gap: 16px;
+        }
+
+        @media (max-width: 950px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .charts-controls {
+            display: flex;
+            justify-content: flex-start;
+            margin-bottom: 10px;
+            font-size: 13px;
+        }
+
+        .charts-period {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .charts-period span { color: #9ca3af; }
+
+        .charts-period-btn {
+            background: #020617;
+            color: #e5e7eb;
+            border-radius: 999px;
+            border: 1px solid #4b5563;
+            padding: 4px 10px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+        }
+
+        .charts-period-btn:hover { background: #111827; }
+        .charts-period-btn:active { transform: scale(0.97); }
+
+        .charts-period-btn-active {
+            background: #4f46e5;
+            border-color: #6366f1;
+        }
+
+        .charts-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 10px;
+            font-size: 13px;
+        }
+
+        .charts-tab {
+            background: #020617;
+            color: #e5e7eb;
+            border-radius: 999px;
+            border: 1px solid #4b5563;
+            padding: 4px 10px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+        }
+
+        .charts-tab:hover { background: #111827; }
+        .charts-tab:active { transform: scale(0.97); }
+
+        .charts-tab-active {
+            background: #3b82f6;
+            border-color: #60a5fa;
+        }
+
+        .charts-main-wrapper {
+            position: relative;
+            min-height: 260px;
+        }
+
+        #chart-main {
+            width: 100%;
+            max-height: 320px;
+        }
+
+        .chart-empty-hint {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            color: #9ca3af;
+            background: rgba(15,23,42,0.6);
+            border-radius: 8px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page">
+        <h1>Таймер пузырей</h1>
+        <div class="title-underline"></div>
+        <p>Нажми на пузырь, чтобы запустить таймер, и ещё раз — чтобы его завершить.</p>
+
+        <div class="top-layout">
+            <div>
+                <div class="buttons">
+                    <div class="color-box" data-color="white">
+                        <h2 class="color-title">Отмычка</h2>
+                        <div class="color-image">
+                            <div class="bubble bubble-white"></div>
+                        </div>
+                        <button class="main-button btn-white" data-start-btn="white"
+                            onclick="handleStartClick('white')">Начать</button>
+                        <div class="status-row">
+                            <span class="status-label" id="status-white">Статус: свободен</span>
+                            <span class="timer" id="timer-white">00:00</span>
+                        </div>
+                    </div>
+
+                    <div class="color-box" data-color="green">
+                        <h2 class="color-title">Новичок</h2>
+                        <div class="color-image">
+                            <div class="bubble bubble-green"></div>
+                        </div>
+                        <button class="main-button btn-green" data-start-btn="green"
+                            onclick="handleStartClick('green')">Начать</button>
+                        <div class="status-row">
+                            <span class="status-label" id="status-green">Статус: свободен</span>
+                            <span class="timer" id="timer-green">00:00</span>
+                        </div>
+                    </div>
+
+                    <div class="color-box" data-color="blue">
+                        <h2 class="color-title">Сталкер</h2>
+                        <div class="color-image">
+                            <div class="bubble bubble-blue"></div>
+                        </div>
+                        <button class="main-button btn-blue" data-start-btn="blue"
+                            onclick="handleStartClick('blue')">Начать</button>
+                        <div class="status-row">
+                            <span class="status-label" id="status-blue">Статус: свободен</span>
+                            <span class="timer" id="timer-blue">00:00</span>
+                        </div>
+                    </div>
+
+                    <div class="color-box" data-color="purple">
+                        <h2 class="color-title">Ветеранский</h2>
+                        <div class="color-image">
+                            <div class="bubble bubble-purple"></div>
+                        </div>
+                        <button class="main-button btn-purple" data-start-btn="purple"
+                            onclick="handleStartClick('purple')">Начать</button>
+                        <div class="status-row">
+                            <span class="status-label" id="status-purple">Статус: свободен</span>
+                            <span class="timer" id="timer-purple">00:00</span>
+                        </div>
+                    </div>
+
+                    <div class="color-box" data-color="red">
+                        <h2 class="color-title">Исключительный</h2>
+                        <div class="color-image">
+                            <div class="bubble bubble-red"></div>
+                        </div>
+                        <button class="main-button btn-red" data-start-btn="red"
+                            onclick="handleStartClick('red')">Начать</button>
+                        <div class="status-row">
+                            <span class="status-label" id="status-red">Статус: свободен</span>
+                            <span class="timer" id="timer-red">00:00</span>
+                        </div>
+                    </div>
+
+                    <div class="color-box" data-color="yellow">
+                        <h2 class="color-title">Легендарный</h2>
+                        <div class="color-image">
+                            <div class="bubble bubble-yellow"></div>
+                        </div>
+                        <button class="main-button btn-yellow" data-start-btn="yellow"
+                            onclick="handleStartClick('yellow')">Начать</button>
+                        <div class="status-row">
+                            <span class="status-label" id="status-yellow">Статус: свободен</span>
+                            <span class="timer" id="timer-yellow">00:00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="control-row">
+                    <button class="reset-btn" onclick="resetAll()">Сбросить всё</button>
+                </div>
+            </div>
+
+            <div>
+                <div class="stats-section">
+                    <h2>Статистика пузырей</h2>
+                    <p class="stats-subtitle">По всем завершённым пузырям за всё время</p>
+                    <table class="stats-table">
+                        <thead>
+                            <tr>
+                                <th>Тип пузыря</th>
+                                <th>Среднее время</th>
+                                <th>Всего времени</th>
+                                <th>Успешно</th>
+                                <th>Неудачно</th>
+                                <th>Всего</th>
+                            </tr>
+                        </thead>
+                        <tbody id="stats-bubbles-body">
+                        </tbody>
+                        <tfoot>
+                            <tr class="stats-total-row">
+                                <td>Итого</td>
+                                <td id="stats-bubbles-total-avg">—</td>
+                                <td id="stats-bubbles-total-time">00:00</td>
+                                <td id="stats-bubbles-total-success">0</td>
+                                <td id="stats-bubbles-total-fail">0</td>
+                                <td id="stats-bubbles-total-count">0</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <div class="stats-section">
+                    <h2>Статистика лута</h2>
+                    <p class="stats-subtitle">
+                        Учитываются только завершённые пузыри с лутом. Период — от первой до последней находки.
+                    </p>
+                    <table class="stats-table">
+                        <thead>
+                            <tr>
+                                <th>Тип пузыря</th>
+                                <th>Лут</th>
+                                <th>Среднее в день</th>
+                                <th>Макс. за день</th>
+                            </tr>
+                        </thead>
+                        <tbody id="stats-loot-body">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="history-section">
+            <h2>История пузырей</h2>
+            <div class="history-filters">
+                <label>
+                    Цвет:
+                    <select id="filter-color">
+                        <option value="all">Все</option>
+                        <option value="white">Отмычка</option>
+                        <option value="green">Новичок</option>
+                        <option value="blue">Сталкер</option>
+                        <option value="purple">Ветеранский</option>
+                        <option value="red">Исключительный</option>
+                        <option value="yellow">Легендарный</option>
+                    </select>
+                </label>
+                <label>
+                    Дата:
+                    <input type="date" id="filter-date">
+                </label>
+                <label>
+                    Статус:
+                    <select id="filter-status">
+                        <option value="all">Все</option>
+                        <option value="no_part">Удачно / Без части</option>
+                        <option value="loot1">С лутом: DSA RPD</option>
+                        <option value="loot2">С лутом: АЕК-965</option>
+                        <option value="fail">Неудачно</option>
+                    </select>
+                </label>
+                <button class="reset-btn" style="padding: 4px 10px; font-size: 12px;" onclick="clearHistoryFilters()">
+                    Сбросить фильтры
+                </button>
+            </div>
+
+            <div class="history-filters" style="margin-top: 6px;">
+                <button class="reset-btn" style="padding: 4px 10px; font-size: 12px;"
+                        onclick="exportSessions()">
+                    Экспорт статистики
+                </button>
+
+                <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
+                    <span style="font-size:12px;">Импорт статистики</span>
+                    <input type="file" id="import-file-input"
+                           accept="application/json"
+                           style="display:none;"
+                           onchange="handleImportFile(event)">
+                    <button class="reset-btn" style="padding: 4px 10px; font-size: 12px;"
+                            type="button"
+                            onclick="document.getElementById('import-file-input').click()">
+                        Выбрать файл
+                    </button>
+                </label>
+            </div>
+
+            <div class="history-table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Пузыри</th>
+                            <th>Старт</th>
+                            <th>Финиш</th>
+                            <th>Длительность</th>
+                            <th>Статус</th>
+                            <th>Действие</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-body"></tbody>
+                </table>
+            </div>
+            <div class="history-footer" id="history-footer">
+                <span id="history-info">Записей: 0</span>
+                <span>
+                    Показывать:
+                    <select id="history-limit" style="background:#0f172a;color:#e5e7eb;border-radius:999px;border:1px solid #4b5563;padding:2px 8px;font-size:11px;">
+                        <option value="10">10</option>
+                        <option value="25">25</option>
+                        <option value="50">50</option>
+                        <option value="all">Все</option>
+                    </select>
+                </span>
+            </div>
+        </div>
+
+        <div class="history-section">
+            <h2>Диаграммы</h2>
+
+            <div class="charts-controls">
+                <div class="charts-period">
+                    <span>Период:</span>
+                    <button class="charts-period-btn charts-period-btn-active" data-period="1d">1 день</button>
+                    <button class="charts-period-btn" data-period="7d">7 дней</button>
+                    <button class="charts-period-btn" data-period="30d">Месяц</button>
+                    <button class="charts-period-btn" data-period="all">Всё время</button>
+                </div>
+            </div>
+
+            <div class="charts-tabs">
+                <button class="charts-tab charts-tab-active" data-chart="colors">
+                    Пузыри по цветам
+                </button>
+                <button class="charts-tab" data-chart="loot-types">
+                    Лут по типам
+                </button>
+                <button class="charts-tab" data-chart="loot-found">
+                    Лут найден / не найден
+                </button>
+                <button class="charts-tab" data-chart="success-fail">
+                    Успешно / неудачно
+                </button>
+            </div>
+
+            <div class="charts-main-wrapper">
+                <canvas id="chart-main"></canvas>
+                <div id="chart-empty-hint" class="chart-empty-hint" style="display:none;">
+                    Нет данных за выбранный период. Попробуй расширить период.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="finish-dialog-overlay" id="finish-dialog-overlay">
+        <div class="finish-dialog">
+            <h3 id="finish-dialog-title">Завершить пузырь</h3>
+            <p id="finish-dialog-subtitle"></p>
+            <div class="finish-dialog-buttons">
+                <button class="close-btn btn-loot" id="finish-no-part-btn">Без части</button>
+                <button class="close-btn btn-loot" id="finish-loot-btn">С лутом</button>
+                <button class="close-btn btn-fail" id="finish-fail-btn">Неудачно</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="loot-dialog-overlay" id="loot-dialog-overlay">
+        <div class="loot-dialog">
+            <h3 id="loot-dialog-title">Выбор лута</h3>
+            <p id="loot-dialog-subtitle"></p>
+            <select id="loot-select" class="close-select" style="width:100%; box-sizing:border-box;"></select>
+            <div class="loot-dialog-buttons">
+                <button class="close-btn btn-loot" id="loot-confirm-btn">Подтвердить</button>
+                <button class="close-btn btn-fail" id="loot-cancel-btn">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY_SESSIONS = 'bubble_sessions_v3';
+
+        const BUBBLE_CONFIG = {
+            white: {
+                label: 'Отмычка',
+                idleButtonClass: 'main-button btn-white',
+                idleButtonText: 'Начать',
+                activeButtonClass: 'main-button btn-red',
+                activeButtonText: 'Завершить',
+                autoFailMs: 30 * 60 * 1000,
+                loot: { enabled: false, options: [] }
+            },
+            green: {
+                label: 'Новичок',
+                idleButtonClass: 'main-button btn-green',
+                idleButtonText: 'Начать',
+                activeButtonClass: 'main-button btn-red',
+                activeButtonText: 'Завершить',
+                autoFailMs: 30 * 60 * 1000,
+                loot: { enabled: false, options: [] }
+            },
+            blue: {
+                label: 'Сталкер',
+                idleButtonClass: 'main-button btn-blue',
+                idleButtonText: 'Начать',
+                activeButtonClass: 'main-button btn-red',
+                activeButtonText: 'Завершить',
+                autoFailMs: 30 * 60 * 1000,
+                loot: { enabled: false, options: [] }
+            },
+            purple: {
+                label: 'Ветеранский',
+                idleButtonClass: 'main-button btn-purple',
+                idleButtonText: 'Начать',
+                activeButtonClass: 'main-button btn-red',
+                activeButtonText: 'Завершить',
+                autoFailMs: 30 * 60 * 1000,
+                loot: { enabled: false, options: [] }
+            },
+            red: {
+                label: 'Исключительный',
+                idleButtonClass: 'main-button btn-red',
+                idleButtonText: 'Начать',
+                activeButtonClass: 'main-button btn-red',
+                activeButtonText: 'Завершить',
+                autoFailMs: 30 * 60 * 1000,
+                loot: {
+                    enabled: true,
+                    options: [
+                        { id: 'loot1', label: 'Часть схемы: DSA RPD' },
+                        { id: 'loot2', label: 'Часть схемы: АЕК-965' },
+                    ]
+                }
+            },
+            yellow: {
+                label: 'Легендарный',
+                idleButtonClass: 'main-button btn-yellow',
+                idleButtonText: 'Начать',
+                activeButtonClass: 'main-button btn-red',
+                activeButtonText: 'Завершить',
+                autoFailMs: 60 * 60 * 1000,
+                loot: {
+                    enabled: true,
+                    options: [
+                        { id: 'loot1', label: 'Часть схемы: DSA RPD' },
+                        { id: 'loot2', label: 'Часть схемы: АЕК-965' },
+                    ]
+                }
+            }
+        };
+
+        let sessions = [];
+        const activeTimers = {};
+        let currentFinishColor = null;
+
+        let mainChart = null;
+        let currentChartType = 'colors';
+        let currentChartPeriod = '1d';
+
+        let historyLimit = '10'; // '10' | '25' | '50' | 'all'
+
+        function pad(n) { return String(n).padStart(2, '0'); }
+        function formatDate(ts) {
+            const d = new Date(ts);
+            return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+        }
+        function formatDateTime(ts) {
+            const d = new Date(ts);
+            return `${formatDate(ts)} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+        }
+        function formatDuration(ms) {
+            const s = Math.floor(ms / 1000);
+            const m = Math.floor(s / 60);
+            const r = s % 60;
+            return `${pad(m)}:${pad(r)}`;
+        }
+
+        function saveSessions() { localStorage.setItem(STORAGE_KEY_SESSIONS, JSON.stringify(sessions)); }
+        function loadSessions() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_SESSIONS);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed)) sessions = parsed;
+            } catch (e) { console.error(e); }
+        }
+
+        function exportSessions() {
+            try {
+                const payload = {
+                    version: 1,
+                    exportedAt: new Date().toISOString(),
+                    sessions
+                };
+
+                const json = JSON.stringify(payload, null, 2);
+                const blob = new Blob([json], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'bubbles_stats.json';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            } catch (e) {
+                console.error('Ошибка экспорта статистики:', e);
+                alert('Не удалось экспортировать статистику.');
+            }
+        }
+
+        function handleImportFile(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const text = e.target.result;
+                    const data = JSON.parse(text);
+
+                    if (!data || !Array.isArray(data.sessions)) {
+                        alert('Неверный формат файла статистики.');
+                        return;
+                    }
+
+                    const mode = prompt(
+                        'Как импортировать данные?\n' +
+                        '1 – Заменить текущую статистику\n' +
+                        '2 – Объединить с текущей статистикой\n\n' +
+                        'Введите 1 или 2:',
+                        '2'
+                    );
+                    if (mode !== '1' && mode !== '2') {
+                        alert('Импорт отменён.');
+                        return;
+                    }
+
+                    const importedSessions = data.sessions.map(s => ({
+                        id: s.id,
+                        color: s.color,
+                        startTime: s.startTime,
+                        endTime: s.endTime,
+                        status: s.status,
+                        autoFail: !!s.autoFail
+                    }));
+
+                    if (mode === '1') {
+                        sessions = importedSessions;
+                    } else {
+                        const existingIds = new Set(sessions.map(s => s.id));
+                        importedSessions.forEach(s => {
+                            if (!existingIds.has(s.id)) {
+                                sessions.push(s);
+                            }
+                        });
+                        sessions.sort((a, b) => a.startTime - b.startTime);
+                    }
+
+                    for (const color of Object.keys(BUBBLE_CONFIG)) {
+                        stopTimer(color);
+                        setStatus(color, 'свободен', null);
+                        setStartButtonState(color, false);
+                        const t = document.getElementById('timer-' + color);
+                        if (t) t.textContent = '00:00';
+                    }
+
+                    saveSessions();
+
+                    restoreActiveBubbles();
+
+                    renderHistory();
+
+                    alert('Статистика успешно импортирована.');
+                } catch (err) {
+                    console.error('Ошибка импорта статистики:', err);
+                    alert('Не удалось импортировать статистику. Проверь формат файла.');
+                } finally {
+                    event.target.value = '';
+                }
+            };
+            reader.onerror = () => {
+                console.error('Ошибка чтения файла при импорте статистики');
+                alert('Не удалось прочитать файл.');
+            };
+
+            reader.readAsText(file, 'utf-8');
+        }
+
+        function updateTimerDisplay(color) {
+            const data = activeTimers[color];
+            const el = document.getElementById('timer-' + color);
+            if (!el) return;
+            if (!data) { el.textContent = '00:00'; return; }
+            const diff = Date.now() - data.startTime;
+            el.textContent = formatDuration(diff);
+        }
+
+        function setStatus(color, text, statusClass) {
+            const el = document.getElementById('status-' + color);
+            if (!el) return;
+            el.textContent = 'Статус: ' + text;
+            el.classList.remove('status-active', 'status-closed', 'status-failed');
+            if (statusClass) el.classList.add(statusClass);
+        }
+
+        function setStartButtonState(color, isRunning) {
+            const cfg = BUBBLE_CONFIG[color];
+            if (!cfg) return;
+            const btn = document.querySelector(`button[data-start-btn="${color}"]`);
+            if (!btn) return;
+
+            if (isRunning) {
+                btn.textContent = cfg.activeButtonText;
+                btn.className = cfg.activeButtonClass;
+            } else {
+                btn.textContent = cfg.idleButtonText;
+                btn.className = cfg.idleButtonClass;
+            }
+        }
+
+        function handleStartClick(color) {
+            if (activeTimers[color]) {
+                openFinishDialog(color);
+            } else {
+                startBubble(color);
+            }
+        }
+
+        function moveToCenter(color) {
+            const box = document.querySelector(`.color-box[data-color="${color}"]`);
+            if (!box || box.classList.contains('centered')) return;
+            const originalParent = box.parentNode;
+            const originalNextSibling = box.nextElementSibling;
+            const overlay = document.createElement('div');
+            overlay.className = 'color-box-overlay';
+            document.body.appendChild(overlay);
+            requestAnimationFrame(() => overlay.classList.add('visible'));
+            overlay.appendChild(box);
+            box.classList.add('centered');
+            if (!activeTimers[color]) activeTimers[color] = {};
+            activeTimers[color].overlayEl = overlay;
+            activeTimers[color].originalParent = originalParent;
+            activeTimers[color].originalNextSibling = originalNextSibling;
+        }
+
+        function returnToGrid(color) {
+            const data = activeTimers[color];
+            const box = document.querySelector(`.color-box[data-color="${color}"]`);
+            if (!box) return;
+            const defaultParent = document.querySelector('.buttons');
+            const overlayEl = data && data.overlayEl ? data.overlayEl : null;
+            const originalParent = data && data.originalParent ? data.originalParent : defaultParent;
+            const originalNextSibling = data && data.originalNextSibling ? data.originalNextSibling : null;
+            box.classList.add('centered-leave');
+            const onAnimationEnd = () => {
+                box.removeEventListener('animationend', onAnimationEnd);
+                box.classList.remove('centered', 'centered-leave');
+                if (originalParent) {
+                    if (originalNextSibling && originalNextSibling.parentNode === originalParent) {
+                        originalParent.insertBefore(box, originalNextSibling);
+                    } else {
+                        originalParent.appendChild(box);
+                    }
+                }
+                if (overlayEl) {
+                    overlayEl.classList.remove('visible');
+                    setTimeout(() => { if (overlayEl.parentNode) overlayEl.parentNode.removeChild(overlayEl); }, 250);
+                }
+            };
+            box.addEventListener('animationend', onAnimationEnd);
+        }
+
+        function startBubble(color, restoredStartTime = null) {
+            const cfg = BUBBLE_CONFIG[color];
+            if (!cfg) return;
+            if (activeTimers[color]) return;
+
+            const startTime = restoredStartTime || Date.now();
+            const intervalId = setInterval(() => updateTimerDisplay(color), 1000);
+
+            let timeoutId = null;
+            if (cfg.autoFailMs && cfg.autoFailMs > 0) {
+                let remaining = cfg.autoFailMs;
+                if (restoredStartTime) {
+                    const diff = Date.now() - restoredStartTime;
+                    remaining = Math.max(0, cfg.autoFailMs - diff);
+                }
+                timeoutId = setTimeout(() => { if (activeTimers[color]) closeBubble(color, 'fail', true); }, remaining);
+            }
+
+            activeTimers[color] = { ...(activeTimers[color] || {}), startTime, intervalId, timeoutId };
+
+            moveToCenter(color);
+            setStartButtonState(color, true);
+            updateTimerDisplay(color);
+            setStatus(color, 'активен', 'status-active');
+
+            if (!restoredStartTime) {
+                sessions.push({
+                    id: Date.now() + '-' + color + '-' + Math.random().toString(16).slice(2),
+                    color,
+                    startTime,
+                    endTime: null,
+                    status: 'active',
+                    autoFail: false
+                });
+                saveSessions();
+                renderHistory();
+            }
+        }
+
+        function stopTimer(color, resetDisplay = true) {
+            const data = activeTimers[color];
+            if (data) {
+                clearInterval(data.intervalId);
+                if (data.timeoutId) clearTimeout(data.timeoutId);
+            }
+            returnToGrid(color);
+            delete activeTimers[color];
+
+            if (resetDisplay) {
+                const el = document.getElementById('timer-' + color);
+                if (el) el.textContent = '00:00';
+            }
+            setStartButtonState(color, false);
+        }
+
+        function closeBubble(color, status, autoFail = false) {
+            let targetSession = null;
+            for (let i = sessions.length - 1; i >= 0; i--) {
+                const s = sessions[i];
+                if (s.color === color && s.status === 'active' && s.endTime === null) {
+                    targetSession = s;
+                    break;
+                }
+            }
+            if (!targetSession) return;
+
+            const endTime = Date.now();
+            const duration = endTime - targetSession.startTime;
+
+            targetSession.endTime = endTime;
+            targetSession.status = status;
+            targetSession.autoFail = autoFail;
+
+            const cfg = BUBBLE_CONFIG[color];
+            let statusText = '';
+            let cssClass = 'status-closed';
+
+            if (status === 'no_part') {
+                if (!cfg || !cfg.loot || !cfg.loot.enabled) {
+                    statusText = 'закрыт удачно (' + formatDuration(duration) + ')';
+                } else {
+                    statusText = 'закрыт без части (' + formatDuration(duration) + ')';
+                }
+            } else if (status.startsWith('loot')) {
+                statusText = 'закрыт с лутом (' + formatDuration(duration) + ')';
+            } else if (status === 'fail') {
+                statusText = autoFail
+                    ? 'закрыто неудачно (авто, ' + formatDuration(duration) + ')'
+                    : 'закрыто неудачно (' + formatDuration(duration) + ')';
+                cssClass = 'status-failed';
+            }
+
+            setStatus(color, statusText, cssClass);
+            setStartButtonState(color, false);
+            saveSessions();
+            renderHistory();
+        }
+
+        function resetAll() {
+            if (!confirm('Сбросить все таймеры и историю?')) return;
+            for (const color of Object.keys(BUBBLE_CONFIG)) {
+                stopTimer(color);
+                setStatus(color, 'свободен', null);
+                setStartButtonState(color, false);
+                const t = document.getElementById('timer-' + color);
+                if (t) t.textContent = '00:00';
+            }
+            sessions = [];
+            saveSessions();
+            renderHistory();
+        }
+
+        function openFinishDialog(color) {
+            currentFinishColor = color;
+
+            if (activeTimers[color]) {
+                stopTimer(color, false);
+            }
+
+            const overlay = document.getElementById('finish-dialog-overlay');
+            const titleEl = document.getElementById('finish-dialog-title');
+            const subtitleEl = document.getElementById('finish-dialog-subtitle');
+            const lootBtn = document.getElementById('finish-loot-btn');
+            const noPartBtn = document.getElementById('finish-no-part-btn');
+            const cfg = BUBBLE_CONFIG[color];
+            if (!overlay || !cfg) return;
+
+            titleEl.textContent = `Завершить пузырь: ${cfg.label}`;
+            subtitleEl.textContent = 'Выбери, как был закрыт пузырь.';
+
+            if (cfg.loot && cfg.loot.enabled && cfg.loot.options && cfg.loot.options.length > 0) {
+                lootBtn.style.display = 'inline-block';
+                noPartBtn.textContent = 'Без части';
+            } else {
+                lootBtn.style.display = 'none';
+                noPartBtn.textContent = 'Удачно';
+            }
+
+            overlay.classList.add('visible');
+        }
+
+        function closeFinishDialog() {
+            const overlay = document.getElementById('finish-dialog-overlay');
+            if (overlay) overlay.classList.remove('visible');
+        }
+
+        function openLootDialog() {
+            const overlay = document.getElementById('loot-dialog-overlay');
+            const titleEl = document.getElementById('loot-dialog-title');
+            const subtitleEl = document.getElementById('loot-dialog-subtitle');
+            const select = document.getElementById('loot-select');
+            const cfg = BUBBLE_CONFIG[currentFinishColor];
+            if (!overlay || !cfg || !cfg.loot || !cfg.loot.enabled) return;
+
+            select.innerHTML = '';
+            (cfg.loot.options || []).forEach(opt => {
+                const o = document.createElement('option');
+                o.value = opt.id;
+                o.textContent = opt.label;
+                select.appendChild(o);
+            });
+
+            if (select.options.length > 0) {
+                select.value = select.options[0].value;
+            }
+
+            titleEl.textContent = `Выбор лута: ${cfg.label}`;
+            subtitleEl.textContent = 'Выбери лут, чтобы завершить пузырь.';
+            overlay.classList.add('visible');
+        }
+
+        function closeLootDialog() {
+            const overlay = document.getElementById('loot-dialog-overlay');
+            if (overlay) overlay.classList.remove('visible');
+        }
+
+        function deleteSessionById(id) {
+            if (!confirm('Удалить эту запись из истории?')) return;
+            const before = sessions.length;
+            sessions = sessions.filter(s => s.id !== id);
+            if (sessions.length === before) return;
+
+            saveSessions();
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const tbody = document.getElementById('history-body');
+            const info = document.getElementById('history-info');
+            const filterColor = document.getElementById('filter-color').value;
+            const filterDate = document.getElementById('filter-date').value;
+            const filterStatus = document.getElementById('filter-status').value;
+
+            const finished = sessions.filter(s => s.status !== 'active');
+            let filtered = finished.filter(s => {
+                if (filterColor !== 'all' && s.color !== filterColor) return false;
+                if (filterStatus !== 'all' && s.status !== filterStatus) return false;
+                if (filterDate) {
+                    const d = formatDate(s.startTime);
+                    if (d !== filterDate) return false;
+                }
+                return true;
+            });
+
+            filtered.sort((a, b) => b.startTime - a.startTime);
+
+            // применяем лимит
+            let displayed = filtered;
+            if (historyLimit !== 'all') {
+                const limitNum = parseInt(historyLimit, 10);
+                displayed = filtered.slice(0, limitNum);
+            }
+
+            tbody.innerHTML = '';
+
+            displayed.forEach(s => {
+                const tr = document.createElement('tr');
+                const cfg = BUBBLE_CONFIG[s.color];
+
+                const tdColor = document.createElement('td');
+                const colorLabel = cfg ? cfg.label : s.color;
+                const dot = document.createElement('span');
+                dot.className = 'bubble-color-dot bubble-dot-' + s.color;
+                const labelSpan = document.createElement('span');
+                labelSpan.textContent = colorLabel;
+                const wrapper = document.createElement('div');
+                wrapper.className = 'bubble-color-cell';
+                wrapper.appendChild(dot);
+                wrapper.appendChild(labelSpan);
+                tdColor.appendChild(wrapper);
+
+                const tdStart = document.createElement('td');
+                tdStart.textContent = formatDateTime(s.startTime);
+
+                const tdEnd = document.createElement('td');
+                tdEnd.textContent = s.endTime ? formatDateTime(s.endTime) : '-';
+
+                const tdDur = document.createElement('td');
+                tdDur.textContent = s.endTime ? formatDuration(s.endTime - s.startTime) : '-';
+
+                const tdStatus = document.createElement('td');
+                let stText = '';
+                let statusClass = '';
+
+                if (s.status === 'no_part') {
+                    if (!cfg || !cfg.loot || !cfg.loot.enabled) {
+                        stText = 'Удачно';
+                        statusClass = 'history-status-loot';
+                    } else {
+                        stText = 'Без части';
+                        statusClass = 'history-status-no-part';
+                    }
+                } else if (s.status && s.status.startsWith('loot')) {
+                    let lootLabel = 'Лут';
+                    if (cfg && cfg.loot && cfg.loot.options) {
+                        const found = cfg.loot.options.find(o => o.id === s.status);
+                        if (found) lootLabel = found.label;
+                    }
+                    stText = lootLabel;
+                    statusClass = 'history-status-loot';
+                } else if (s.status === 'fail') {
+                    stText = s.autoFail ? 'Неудачно (авто)' : 'Неудачно';
+                    statusClass = 'history-status-fail';
+                }
+
+                tdStatus.textContent = stText;
+                if (statusClass) tdStatus.classList.add(statusClass);
+
+                const tdAction = document.createElement('td');
+                const delBtn = document.createElement('button');
+                delBtn.textContent = 'Удалить';
+                delBtn.className = 'reset-btn';
+                delBtn.style.padding = '2px 8px';
+                delBtn.style.fontSize = '11px';
+                delBtn.addEventListener('click', () => deleteSessionById(s.id));
+                tdAction.appendChild(delBtn);
+
+                tr.append(tdColor, tdStart, tdEnd, tdDur, tdStatus, tdAction);
+                tbody.appendChild(tr);
+            });
+
+            const totalFiltered = filtered.length;
+            const totalFinished = finished.length;
+            const shown = displayed.length;
+
+            info.textContent = `Показано: ${shown} из ${totalFiltered} (всего завершённых: ${totalFinished})`;
+
+            recalculateStatsTop();
+            updateCharts();
+        }
+
+        function clearHistoryFilters() {
+            document.getElementById('filter-color').value = 'all';
+            document.getElementById('filter-date').value = '';
+            document.getElementById('filter-status').value = 'all';
+            renderHistory();
+        }
+
+        function recalculateStatsTop() {
+            recalcBubbleStats();
+            recalcLootStats();
+        }
+
+        function recalcBubbleStats() {
+            const tbody = document.getElementById('stats-bubbles-body');
+            const totalAvgCell = document.getElementById('stats-bubbles-total-avg');
+            const totalTimeCell = document.getElementById('stats-bubbles-total-time');
+            const totalSuccessCell = document.getElementById('stats-bubbles-total-success');
+            const totalFailCell = document.getElementById('stats-bubbles-total-fail');
+            const totalCountCell = document.getElementById('stats-bubbles-total-count');
+            if (!tbody) return;
+
+            const finished = sessions.filter(s => s.status !== 'active' && s.endTime);
+
+            const perColor = {};
+            Object.keys(BUBBLE_CONFIG).forEach(color => {
+                perColor[color] = {
+                    label: BUBBLE_CONFIG[color].label,
+                    totalTime: 0,
+                    totalCount: 0,
+                    successCount: 0,
+                    failCount: 0,
+                    successTime: 0,
+                    successCountForAvg: 0
+                };
+            });
+
+            let totalTime = 0;
+            let totalCount = 0;
+            let totalSuccess = 0;
+            let totalFail = 0;
+            let totalSuccessTime = 0;
+            let totalSuccessCountForAvg = 0;
+
+            finished.forEach(s => {
+                const cfgColor = s.color;
+                if (!perColor[cfgColor]) return;
+
+                const dur = s.endTime - s.startTime;
+                perColor[cfgColor].totalTime += dur;
+                perColor[cfgColor].totalCount += 1;
+                totalTime += dur;
+                totalCount += 1;
+
+                if (s.status === 'fail') {
+                    perColor[cfgColor].failCount += 1;
+                    totalFail += 1;
+                } else if (s.status === 'no_part' || (s.status && s.status.startsWith('loot'))) {
+                    perColor[cfgColor].successCount += 1;
+                    totalSuccess += 1;
+                    perColor[cfgColor].successTime += dur;
+                    perColor[cfgColor].successCountForAvg += 1;
+                    totalSuccessTime += dur;
+                    totalSuccessCountForAvg += 1;
+                }
+            });
+
+            tbody.innerHTML = '';
+
+            Object.keys(perColor).forEach(color => {
+                const row = perColor[color];
+                const tr = document.createElement('tr');
+
+                const tdLabel = document.createElement('td');
+                const tdAvg = document.createElement('td');
+                const tdTotalTime = document.createElement('td');
+                const tdSuccess = document.createElement('td');
+                const tdFail = document.createElement('td');
+                const tdTotal = document.createElement('td');
+
+                tdLabel.textContent = row.label;
+
+                if (row.successCountForAvg > 0) {
+                    const avgMs = row.successTime / row.successCountForAvg;
+                    tdAvg.textContent = formatDuration(avgMs);
+                } else {
+                    tdAvg.textContent = '—';
+                }
+
+                tdTotalTime.textContent = row.totalTime > 0 ? formatDuration(row.totalTime) : '00:00';
+                tdSuccess.textContent = row.successCount;
+                tdFail.textContent = row.failCount;
+                tdTotal.textContent = row.totalCount;
+
+                tr.append(tdLabel, tdAvg, tdTotalTime, tdSuccess, tdFail, tdTotal);
+                tbody.appendChild(tr);
+            });
+
+            if (totalSuccessCountForAvg > 0) {
+                const avgTotalMs = totalSuccessTime / totalSuccessCountForAvg;
+                totalAvgCell.textContent = formatDuration(avgTotalMs);
+            } else {
+                totalAvgCell.textContent = '—';
+            }
+            totalTimeCell.textContent = formatDuration(totalTime);
+            totalSuccessCell.textContent = totalSuccess;
+            totalFailCell.textContent = totalFail;
+            totalCountCell.textContent = totalCount;
+        }
+
+        function recalcLootStats() {
+            const tbody = document.getElementById('stats-loot-body');
+            if (!tbody) return;
+
+            const finished = sessions.filter(s => s.status !== 'active' && s.endTime && s.status && s.status.startsWith('loot'));
+            tbody.innerHTML = '';
+            if (finished.length === 0) return;
+
+            const lootNameById = {};
+            const lootColorById = {};
+
+            Object.keys(BUBBLE_CONFIG).forEach(color => {
+                const cfg = BUBBLE_CONFIG[color];
+                if (cfg.loot && cfg.loot.enabled && Array.isArray(cfg.loot.options)) {
+                    cfg.loot.options.forEach(opt => {
+                        lootNameById[opt.id] = opt.label;
+                        lootColorById[color + '|' + opt.id] = {
+                            bubbleLabel: cfg.label,
+                            lootLabel: opt.label
+                        };
+                    });
+                }
+            });
+
+            const perColorLoot = {};
+
+            finished.forEach(s => {
+                const key = s.color + '|' + s.status;
+                if (!perColorLoot[key]) {
+                    perColorLoot[key] = {
+                        color: s.color,
+                        lootId: s.status,
+                        byDate: {},
+                        total: 0,
+                        firstDate: null,
+                        lastDate: null
+                    };
+                }
+                const rec = perColorLoot[key];
+                const dStr = formatDate(s.endTime);
+                rec.byDate[dStr] = (rec.byDate[dStr] || 0) + 1;
+                rec.total += 1;
+
+                if (!rec.firstDate || dStr < rec.firstDate) rec.firstDate = dStr;
+                if (!rec.lastDate || dStr > rec.lastDate) rec.lastDate = dStr;
+            });
+
+            Object.keys(perColorLoot).forEach(key => {
+                const rec = perColorLoot[key];
+                const meta = lootColorById[key];
+                const tr = document.createElement('tr');
+
+                const tdBubbleType = document.createElement('td');
+                const tdLoot = document.createElement('td');
+                const tdAvgPerDay = document.createElement('td');
+                const tdMaxPerDay = document.createElement('td');
+
+                tdBubbleType.textContent = meta ? meta.bubbleLabel : (BUBBLE_CONFIG[rec.color]?.label || rec.color);
+                tdLoot.textContent = meta ? meta.lootLabel : (lootNameById[rec.lootId] || rec.lootId);
+
+                const first = new Date(rec.firstDate + 'T00:00:00');
+                const last = new Date(rec.lastDate + 'T00:00:00');
+                const diffMs = last - first;
+                const diffDays = Math.floor(diffMs / (24 * 60 * 60 * 1000)) + 1;
+                const avgPerDay = rec.total / diffDays;
+
+                tdAvgPerDay.textContent = avgPerDay.toFixed(2).replace('.', ',');
+
+                let maxPerDay = 0;
+                Object.values(rec.byDate).forEach(cnt => {
+                    if (cnt > maxPerDay) maxPerDay = cnt;
+                });
+                tdMaxPerDay.textContent = maxPerDay;
+
+                tr.append(tdBubbleType, tdLoot, tdAvgPerDay, tdMaxPerDay);
+                tbody.appendChild(tr);
+            });
+        }
+
+        function filterSessionsByPeriod(sessionsArr, periodKey) {
+            if (periodKey === 'all') return sessionsArr;
+
+            const now = Date.now();
+            let fromTime = 0;
+            if (periodKey === '1d') {
+                fromTime = now - 24 * 60 * 60 * 1000;
+            } else if (periodKey === '7d') {
+                fromTime = now - 7 * 24 * 60 * 60 * 1000;
+            } else if (periodKey === '30d') {
+                fromTime = now - 30 * 24 * 60 * 60 * 1000;
+            }
+            return sessionsArr.filter(s => s.endTime && s.endTime >= fromTime);
+        }
+
+        function updateCharts() {
+            const finished = sessions.filter(s => s.status !== 'active' && s.endTime);
+            const filtered = filterSessionsByPeriod(finished, currentChartPeriod);
+
+            const ctx = document.getElementById('chart-main');
+            const emptyHint = document.getElementById('chart-empty-hint');
+            if (!ctx || !emptyHint) return;
+
+            if (filtered.length === 0) {
+                if (mainChart) {
+                    mainChart.destroy();
+                    mainChart = null;
+                }
+                if (finished.length === 0) {
+                    emptyHint.textContent = 'Пока нет завершённых пузырей. Запусти и закрой хотя бы один.';
+                } else {
+                    emptyHint.textContent = 'Нет данных за выбранный период. Попробуй расширить период.';
+                }
+                emptyHint.style.display = 'flex';
+                return;
+            } else {
+                emptyHint.style.display = 'none';
+            }
+
+            let config;
+
+            if (currentChartType === 'colors') {
+                const colors = Object.keys(BUBBLE_CONFIG);
+                const labels = colors.map(c => BUBBLE_CONFIG[c].label);
+                const counts = {};
+                colors.forEach(c => counts[c] = 0);
+                filtered.forEach(s => {
+                    if (counts[s.color] != null) counts[s.color] += 1;
+                });
+                const dataArr = colors.map(c => counts[c]);
+
+                config = {
+                    type: 'bar',
+                    data: {
+                        labels,
+                        datasets: [{
+                            label: 'Количество пузырей',
+                            data: dataArr,
+                            backgroundColor: [
+                                '#f9fafb',
+                                '#22c55e',
+                                '#3b82f6',
+                                '#a855f7',
+                                '#ef4444',
+                                '#eab308'
+                            ],
+                            borderColor: [
+                                '#e5e7eb',
+                                '#16a34a',
+                                '#2563eb',
+                                '#7c3aed',
+                                '#b91c1c',
+                                '#ca8a04'
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        plugins: {
+                            legend: { 
+                                display: false 
+                            },
+                            title: {
+                                display: true,
+                                text: 'Количество пузырей по цветам',
+                                color: '#e5e7eb',
+                                font: { size: 14 }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: (ctx) => {
+                                        const label = ctx.chart.data.labels[ctx.dataIndex] || '';
+                                        const value = ctx.parsed.x;
+                                        return `${label}: ${value}`;
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                ticks: { color: '#e5e7eb', precision: 0 },
+                                grid: { color: 'rgba(31,41,55,0.5)' }
+                            },
+                            y: {
+                                ticks: { color: '#e5e7eb' },
+                                grid: { color: 'rgba(31,41,55,0.2)' }
+                            }
+                        }
+                    }
+                };
+
+            } else if (currentChartType === 'loot-types') {
+                const lootCounts = {};
+                filtered.forEach(s => {
+                    if (s.status && s.status.startsWith('loot')) {
+                        lootCounts[s.status] = (lootCounts[s.status] || 0) + 1;
+                    }
+                });
+
+                const lootIds = Object.keys(lootCounts);
+                if (lootIds.length === 0) {
+                    if (mainChart) {
+                        mainChart.destroy();
+                        mainChart = null;
+                    }
+                    emptyHint.textContent = 'За выбранный период лут не найден.';
+                    emptyHint.style.display = 'flex';
+                    return;
+                }
+
+                const lootNameById = {};
+                Object.values(BUBBLE_CONFIG).forEach(cfg => {
+                    if (cfg.loot && cfg.loot.enabled && Array.isArray(cfg.loot.options)) {
+                        cfg.loot.options.forEach(opt => {
+                            lootNameById[opt.id] = opt.label;
+                        });
+                    }
+                });
+
+                const labels = lootIds.map(id => lootNameById[id] || id);
+                const dataArr = lootIds.map(id => lootCounts[id]);
+
+                const colors = [
+                    'rgba(34,197,94,0.7)',
+                    'rgba(59,130,246,0.7)',
+                    'rgba(234,179,8,0.7)',
+                    'rgba(168,85,247,0.7)',
+                    'rgba(248,113,113,0.7)'
+                ];
+                const borders = [
+                    'rgba(34,197,94,1)',
+                    'rgba(59,130,246,1)',
+                    'rgba(234,179,8,1)',
+                    'rgba(168,85,247,1)',
+                    'rgba(248,113,113,1)'
+                ];
+
+                config = {
+                    type: 'pie',
+                    data: {
+                        labels,
+                        datasets: [{
+                            data: dataArr,
+                            backgroundColor: colors.slice(0, labels.length),
+                            borderColor: borders.slice(0, labels.length),
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { 
+                                    color: '#e5e7eb',
+                                    generateLabels: (chart) => {
+                                        const data = chart.data;
+                                        if (!data.labels.length || !data.datasets.length) return [];
+                                        const ds = data.datasets[0];
+                                        const total = ds.data.reduce((a, b) => a + b, 0);
+
+                                        return data.labels.map((label, i) => {
+                                            const value = ds.data[i];
+                                            const bgColor = ds.backgroundColor?.[i] || '#fff';
+                                            const borderColor = ds.borderColor?.[i] || '#000';
+                                            const percent = total ? ((value / total) * 100).toFixed(1) : '0.0';
+                                            return {
+                                                text: `${label} (${value}, ${percent}%)`,
+                                                fillStyle: bgColor,
+                                                strokeStyle: borderColor,
+                                                lineWidth: 1,
+                                                hidden: isNaN(ds.data[i]) || ds.data[i] === 0,
+                                                index: i
+                                            };
+                                        });
+                                    }
+                                }
+                            },
+                            title: {
+                                display: true,
+                                text: 'Лут по типам',
+                                color: '#e5e7eb',
+                                font: { size: 14 }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: (ctx) => {
+                                        const label = ctx.label || '';
+                                        const value = ctx.parsed || 0;
+                                        const data = ctx.dataset.data;
+                                        const total = data.reduce((a, b) => a + b, 0);
+                                        const percent = total ? ((value / total) * 100).toFixed(1) : '0.0';
+                                        return `${label}: ${value} (${percent}%)`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                };
+
+            } else if (currentChartType === 'loot-found') {
+                let lootFound = 0;
+                let lootNotFound = 0;
+
+                filtered.forEach(s => {
+                    if (s.status && s.status.startsWith('loot')) {
+                        lootFound += 1;
+                    } else if (s.status === 'no_part') {
+                        lootNotFound += 1;
+                    }
+                });
+
+                const dataArr = [lootFound, lootNotFound];
+                const labels = ['Лут найден', 'Лут не найден'];
+
+                config = {
+                    type: 'pie',
+                    data: {
+                        labels,
+                        datasets: [{
+                            data: dataArr,
+                            backgroundColor: [
+                                'rgba(34,197,94,0.7)',
+                                'rgba(234,179,8,0.7)'
+                            ],
+                            borderColor: [
+                                'rgba(34,197,94,1)',
+                                'rgba(234,179,8,1)'
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { 
+                                    color: '#e5e7eb',
+                                    generateLabels: (chart) => {
+                                        const data = chart.data;
+                                        if (!data.labels.length || !data.datasets.length) return [];
+                                        const ds = data.datasets[0];
+                                        const total = ds.data.reduce((a, b) => a + b, 0);
+
+                                        return data.labels.map((label, i) => {
+                                            const value = ds.data[i];
+                                            const bgColor = ds.backgroundColor?.[i] || '#fff';
+                                            const borderColor = ds.borderColor?.[i] || '#000';
+                                            const percent = total ? ((value / total) * 100).toFixed(1) : '0.0';
+                                            return {
+                                                text: `${label} (${value}, ${percent}%)`,
+                                                fillStyle: bgColor,
+                                                strokeStyle: borderColor,
+                                                lineWidth: 1,
+                                                hidden: isNaN(ds.data[i]) || ds.data[i] === 0,
+                                                index: i
+                                            };
+                                        });
+                                    }
+                                }
+                            },
+                            title: {
+                                display: true,
+                                text: 'Лут найден / не найден',
+                                color: '#e5e7eb',
+                                font: { size: 14 }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: (ctx) => {
+                                        const label = ctx.label || '';
+                                        const value = ctx.parsed || 0;
+                                        const data = ctx.dataset.data;
+                                        const total = data.reduce((a, b) => a + b, 0);
+                                        const percent = total ? ((value / total) * 100).toFixed(1) : '0.0';
+                                        return `${label}: ${value} (${percent}%)`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                };
+
+            } else if (currentChartType === 'success-fail') {
+                let successCount = 0;
+                let failCount = 0;
+
+                filtered.forEach(s => {
+                    if (s.status === 'fail') {
+                        failCount += 1;
+                    } else if (s.status === 'no_part' || (s.status && s.status.startsWith('loot'))) {
+                        successCount += 1;
+                    }
+                });
+
+                const dataArr = [successCount, failCount];
+                const labels = ['Успешно', 'Неудачно'];
+
+                config = {
+                    type: 'pie',
+                    data: {
+                        labels,
+                        datasets: [{
+                            data: dataArr,
+                            backgroundColor: [
+                                'rgba(34,197,94,0.7)',
+                                'rgba(239,68,68,0.7)'
+                            ],
+                            borderColor: [
+                                'rgba(34,197,94,1)',
+                                'rgba(239,68,68,1)'
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { 
+                                    color: '#e5e7eb',
+                                    generateLabels: (chart) => {
+                                        const data = chart.data;
+                                        if (!data.labels.length || !data.datasets.length) return [];
+                                        const ds = data.datasets[0];
+                                        const total = ds.data.reduce((a, b) => a + b, 0);
+
+                                        return data.labels.map((label, i) => {
+                                            const value = ds.data[i];
+                                            const bgColor = ds.backgroundColor?.[i] || '#fff';
+                                            const borderColor = ds.borderColor?.[i] || '#000';
+                                            const percent = total ? ((value / total) * 100).toFixed(1) : '0.0';
+                                            return {
+                                                text: `${label} (${value}, ${percent}%)`,
+                                                fillStyle: bgColor,
+                                                strokeStyle: borderColor,
+                                                lineWidth: 1,
+                                                hidden: isNaN(ds.data[i]) || ds.data[i] === 0,
+                                                index: i
+                                            };
+                                        });
+                                    }
+                                }
+                            },
+                            title: {
+                                display: true,
+                                text: 'Успешно / неудачно',
+                                color: '#e5e7eb',
+                                font: { size: 14 }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: (ctx) => {
+                                        const label = ctx.label || '';
+                                        const value = ctx.parsed || 0;
+                                        const data = ctx.dataset.data;
+                                        const total = data.reduce((a, b) => a + b, 0);
+                                        const percent = total ? ((value / total) * 100).toFixed(1) : '0.0';
+                                        return `${label}: ${value} (${percent}%)`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                };
+            }
+
+            if (mainChart) {
+                mainChart.destroy();
+            }
+            mainChart = new Chart(ctx, config);
+        }
+
+        function restoreActiveBubbles() {
+            const active = sessions.filter(s => s.status === 'active' && s.endTime === null);
+            active.forEach(s => {
+                const cfg = BUBBLE_CONFIG[s.color];
+                if (!cfg) return;
+                if (cfg.autoFailMs && cfg.autoFailMs > 0) {
+                    const diff = Date.now() - s.startTime;
+                    if (diff >= cfg.autoFailMs) {
+                        s.endTime = s.startTime + cfg.autoFailMs;
+                        s.status = 'fail';
+                        s.autoFail = true;
+                        setStatus(s.color, 'закрыто неудачно (авто, ' + formatDuration(cfg.autoFailMs) + ')', 'status-failed');
+                        return;
+                    } else {
+                        startBubble(s.color, s.startTime);
+                    }
+                } else {
+                    startBubble(s.color, s.startTime);
+                }
+            });
+            saveSessions();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadSessions();
+
+            for (const color of Object.keys(BUBBLE_CONFIG)) {
+                setStatus(color, 'свободен', null);
+                const t = document.getElementById('timer-' + color);
+                if (t) t.textContent = '00:00';
+                setStartButtonState(color, false);
+                const box = document.querySelector(`.color-box[data-color="${color}"]`);
+                if (box) box.classList.remove('centered', 'centered-leave');
+            }
+
+            const historyLimitSelect = document.getElementById('history-limit');
+            if (historyLimitSelect) {
+                historyLimitSelect.value = historyLimit;
+                historyLimitSelect.addEventListener('change', () => {
+                    historyLimit = historyLimitSelect.value;
+                    renderHistory();
+                });
+            }
+
+            restoreActiveBubbles();
+            renderHistory();
+
+            document.getElementById('filter-color').addEventListener('change', renderHistory);
+            document.getElementById('filter-date').addEventListener('change', renderHistory);
+            document.getElementById('filter-status').addEventListener('change', renderHistory);
+
+            const finishOverlay = document.getElementById('finish-dialog-overlay');
+            const finishNoPartBtn = document.getElementById('finish-no-part-btn');
+            const finishLootBtn = document.getElementById('finish-loot-btn');
+            const finishFailBtn = document.getElementById('finish-fail-btn');
+
+            const lootOverlay = document.getElementById('loot-dialog-overlay');
+            const lootConfirmBtn = document.getElementById('loot-confirm-btn');
+            const lootCancelBtn = document.getElementById('loot-cancel-btn');
+            const lootSelect = document.getElementById('loot-select');
+
+            finishNoPartBtn.addEventListener('click', () => {
+                if (!currentFinishColor) return;
+                closeBubble(currentFinishColor, 'no_part', false);
+                closeFinishDialog();
+                currentFinishColor = null;
+            });
+
+            finishLootBtn.addEventListener('click', () => {
+                if (!currentFinishColor) return;
+                const cfg = BUBBLE_CONFIG[currentFinishColor];
+                if (!cfg || !cfg.loot || !cfg.loot.enabled || !cfg.loot.options.length) {
+                    return;
+                }
+                closeFinishDialog();
+                openLootDialog();
+            });
+
+            finishFailBtn.addEventListener('click', () => {
+                if (!currentFinishColor) return;
+                closeBubble(currentFinishColor, 'fail', false);
+                closeFinishDialog();
+                currentFinishColor = null;
+            });
+
+            lootConfirmBtn.addEventListener('click', () => {
+                if (!currentFinishColor) return;
+                const lootId = lootSelect.value;
+                closeBubble(currentFinishColor, lootId, false);
+                closeLootDialog();
+                currentFinishColor = null;
+            });
+
+            lootCancelBtn.addEventListener('click', () => { closeLootDialog(); });
+
+            finishOverlay.addEventListener('click', (e) => { if (e.target === finishOverlay) closeFinishDialog(); });
+            lootOverlay.addEventListener('click', (e) => { if (e.target === lootOverlay) closeLootDialog(); });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeFinishDialog();
+                    closeLootDialog();
+                }
+            });
+
+            const periodButtons = document.querySelectorAll('.charts-period-btn');
+            const chartTabs = document.querySelectorAll('.charts-tab');
+
+            periodButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const period = btn.getAttribute('data-period');
+                    if (!period || period === currentChartPeriod) return;
+                    currentChartPeriod = period;
+
+                    periodButtons.forEach(b => b.classList.remove('charts-period-btn-active'));
+                    btn.classList.add('charts-period-btn-active');
+
+                    updateCharts();
+                });
+            });
+
+            chartTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const type = tab.getAttribute('data-chart');
+                    if (!type || type === currentChartType) return;
+                    currentChartType = type;
+
+                    chartTabs.forEach(t => t.classList.remove('charts-tab-active'));
+                    tab.classList.add('charts-tab-active');
+
+                    updateCharts();
+                });
+            });
+        });
+    </script>
+</body>
+
+</html>
